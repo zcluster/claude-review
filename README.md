@@ -1,48 +1,50 @@
 # Claude Review
 
-在 Codex 会话里输入 `$claude-review`，让 Claude 帮你核对两件事：最初提的要求是否都完成了，助手声称「已验证」的地方有没有证据。审核结束后，Claude 的中文回复会原样出现在当前会话里。
+English · [简体中文](./README.zh-CN.md)
 
-## 快速开始
+Type `$claude-review` in a Codex chat to have Claude check whether Codex fulfilled your requests and whether the session record supports its claims. Claude writes the review in Chinese, and Codex returns it verbatim in the chat where you asked.
 
-你需要 Codex、Python 3、已登录的 Claude Code，以及能访问本仓库的 GitHub CLI（`gh`）。默认模型是 Fable 5.2，需要 Claude Code 2.1.290 或更高版本，并且账号有权使用该模型。
+## Quick start
 
-在终端将仓库克隆到个人技能目录：
+You’ll need Codex, Python 3, Claude Code, and the GitHub CLI (`gh`) for the install command below. The default model, Fable 5.2, requires Claude Code 2.1.290 or later and an account with access to the model.
+
+Clone the repository into your personal Codex skills directory from a terminal.
 
 ```sh
 mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
 gh repo clone zcluster/claude-review "${CODEX_HOME:-$HOME/.codex}/skills/claude-review"
 ```
 
-如果是第一次使用 Claude Code，先在终端运行 `claude auth login`。然后在一段已有工作记录的 Codex 会话里输入：
+If you haven’t signed in to Claude Code yet, run `claude auth login` in your terminal. Then open a Codex chat with some work to review and enter:
 
 ```text
 $claude-review
 ```
 
-## 用法
+## Usage
 
-**指定审核重点。** 直接把问题写在技能名后面：
-
-```text
-$claude-review 核对我最后一次修改的验收条件，哪些有测试结果支持？
-```
-
-**审核另一段会话。** 给出 Codex 会话标题或 ID，结果仍返回到发起审核的地方：
+**Focus on a question.** Add it after the skill name.
 
 ```text
-$claude-review 审核《导出订单 CSV》，重点看有没有漏掉退款订单
+$claude-review Which of my revised acceptance criteria are covered by the test results?
 ```
 
-**选择模型和推理强度。** 默认使用 `claude-fable-5-2` 和 `high`。两个参数都可以单独覆盖，也可以一起指定：
+**Review another chat.** Give its title or session ID. The review appears in the chat where you invoked the skill.
 
 ```text
-$claude-review --model opus --effort medium 检查迁移方案里的假设
+$claude-review Review the chat titled “Export orders to CSV”. Did the export include refunded orders?
 ```
 
-`--model` 接受 Claude Code 支持的模型别名或完整 ID。`--effort` 接受 `low`、`medium`、`high`、`max`，可用级别取决于所选模型。
+**Choose a model or reasoning effort.** The defaults are `--model claude-fable-5-2` and `--effort high`. You can override either option independently.
 
-## Claude 能看到什么？
+```text
+$claude-review --model opus --effort medium Check the assumptions behind the migration plan.
+```
 
-Codex 会整理所选会话中的用户要求、助手回复和相关工具输出，通过本机 Claude Code 发给已配置的 Claude 服务。审核当前会话时，材料截至本次审核请求之前。
+`--model` accepts a Claude Code model alias or a full model ID. The skill accepts `low`, `medium`, `high`, and `max` for `--effort`. Availability depends on the model.
 
-Claude 在此次调用中只能阅读传入的材料。比如，助手说「测试全过了」，Claude 可以检查记录里有没有对应的测试输出；要确认代码此刻仍能通过测试，需要在项目里实际运行测试。
+## What can Claude see?
+
+Codex gathers your requests, the assistant’s replies, and relevant tool output from the selected chat. It sends that material to your configured Claude service through the local Claude Code CLI. When you review the current chat, the record ends just before the review request.
+
+The review runs with tools disabled. If Codex said “all tests passed,” Claude can check whether the recorded test output supports that claim. Checking whether the tests still pass today requires a fresh test run in the project.
